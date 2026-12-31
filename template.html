@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Forms of ML</title>
 <meta name="description" content="An interactive guide to six kinds of neural network: feedforward, convolutional, recurrent, autoencoder, generative adversarial and transformer. Each has a working diagram, a graph and its Python code explained line by line.">
@@ -218,4 +218,4 @@ table{border-collapse:collapse;width:100%;margin-top:20px}th,td{text-align:start
 <p>The diagrams and graphs show real trained networks, not drawings of them. The circle, the ring and the sentences are made-up practice data. The digit scans come from the handwritten digits set in scikit-learn.</p></section>
 
 <script type="application/json" id="data">{{data}}</script>
-<script src="app.js"></script></body></html>
+<script type="module" src="boot.js" data-heap="32" data-py="run.py app.py" data-main="app"></script></body></html>

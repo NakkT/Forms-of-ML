@@ -26,8 +26,11 @@ STEPS = [
      ['build.py', 'template.html', 'index.html'],
      'build.py runs all six, collects their weights, losses and snapshots, and puts them with the commented code into template.html to write index.html. Edit the template or a network, never index.html.'),
     ('Run them in the browser',
-     ['app.js'],
-     'JavaScript does the same math as PyTorch with the trained weights, draws the diagrams and graphs, and lights up the matching code when a button is pressed.'),
+     ['run.py', 'app.py'],
+     'run.py does the same math as PyTorch with the trained weights. app.py draws the diagrams and graphs, and lights up the matching code when a button is pressed. The two shaded maps are worked out by build.py, because doing that in the browser would be slow.'),
+    ('Python in the browser',
+     ['boot.js', 'vendor/micropython/micropython.wasm'],
+     'Browsers only run JavaScript by themselves, so the page carries MicroPython, a small Python. boot.js starts it and hands it run.py and app.py.'),
 ]
 
 

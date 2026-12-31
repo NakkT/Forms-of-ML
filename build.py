@@ -5,9 +5,10 @@ Run:  pip install torch scikit-learn
 
 Each file in networks/ runs from top to bottom, exactly as the page shows it. This
 script picks up what it leaves behind (weights, losses, snapshots), puts the numbers
-and the commented code into the page, and app.js runs the networks in the browser.
+and the commented code into the page, and app.py and run.py run the networks in the browser.
 """
 
+import base64
 import html
 import io
 import json
@@ -16,6 +17,8 @@ import runpy
 import tokenize
 from multiprocessing import Pool
 from pathlib import Path
+
+from run import detective_shading, feedforward_shading
 
 HERE = Path(__file__).parent
 NAMES = ["feedforward", "convolutional", "recurrent", "autoencoder", "gan", "transformer"]
@@ -74,16 +77,24 @@ def numbers(x, digits=3):
     return [numbers(v, digits) for v in x] if isinstance(x, list) else round(x, digits)
 
 
+def maps(shading, snapshots):
+    """The shaded map of each snapshot, ready for the page: working them out there would be slow."""
+    return [base64.b64encode(shading(s)).decode("ascii") for s in snapshots]
+
+
 def train(name):
     """Runs one of the six files and keeps what the page needs."""
     g = runpy.run_path(str(HERE / "networks" / f"{name}.py"))
     if name == "feedforward":
+        snapshots = [numbers(g["snapshots"][s]) for s in FF_STEPS]
         return {
             "points": numbers(g["points"]), "labels": [int(v) for v in g["inside"]], "steps": FF_STEPS,
-            "snapshots": [numbers(g["snapshots"][s]) for s in FF_STEPS], "losses": numbers(g["losses"]),
+            "snapshots": snapshots, "losses": numbers(g["losses"]), "shading": maps(feedforward_shading, snapshots),
         }
     if name == "gan":
-        return {"snapshots": [numbers(s) for s in g["snapshots"]], "g": numbers(g["g_losses"]), "d": numbers(g["d_losses"])}
+        snapshots = [numbers(s) for s in g["snapshots"]]
+        return {"snapshots": snapshots, "g": numbers(g["g_losses"]), "d": numbers(g["d_losses"]),
+                "shading": maps(detective_shading, snapshots)}
     if name == "recurrent":
         return {"weights": {k: numbers(v) for k, v in g["model"].state_dict().items()}, "words": g["words"], "losses": numbers(g["losses"])}
     if name == "transformer":
